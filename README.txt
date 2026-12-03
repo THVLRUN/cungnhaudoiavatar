@@ -1,25 +1,19 @@
 THVL RUN AVATAR WEBSITE - GITHUB PAGES
 
-This folder is ready to upload to the ROOT of your existing GitHub repository.
-
-Files:
+Upload these five files to the ROOT of your existing GitHub repository:
 - index.html
 - team-song-ao.png
 - team-suc-ben.png
 - team-toc-do.png
+- README.txt
 
-Upload all four files together. Replace the old index.html and old frame PNG assets if they are still in the repository.
+The website has one main action: "LƯU VÀO THƯ VIỆN ẢNH".
+On browsers that support Web Share API file sharing, the button opens the device share sheet.
+On iPhone, choose "Save Image" / "Lưu hình ảnh" to save to Photos.
+On Android, choose the available save/gallery option in the share sheet.
+If file sharing is not supported, the website falls back to downloading the PNG.
 
-GitHub Pages:
-1. Open your repository.
-2. Upload these four files to the repository root (not inside an extra folder).
-3. Commit changes.
-4. Open Settings > Pages and confirm deployment from branch main / root.
-5. Wait for deployment, then refresh the site with Ctrl+F5.
+Important: Browsers do not allow a website to silently write directly into Photos/Gallery.
+The user must confirm the save action in the operating system or browser.
 
-The approved team frames are used as-is:
-- Team Sống Ảo
-- Team Sức Bền
-- Team Tốc Độ
-
-Avatar image processing happens in the visitor's browser. The visitor's selected photo is not uploaded to a server by this page.
+After uploading, commit changes and allow GitHub Pages to redeploy.

@@ -88,7 +88,7 @@ footer{text-align:center;color:#668391;font-size:12px;padding:0 18px 28px;line-h
     </div>
     <div class="actions">
       <button class="secondary" id="reset" disabled>↺ Căn chỉnh lại</button>
-      <button class="primary" id="download" disabled>↓ TẢI AVATAR</button>
+      <button class="primary" id="save" disabled>▣ LƯU VÀO THƯ VIỆN ẢNH</button>
     </div>
     <div class="status" id="status" role="status"></div>
   </section>
@@ -156,7 +156,7 @@ photoInput.addEventListener('change',e=>{
     photo.src=objectUrl;loaded=true;zoom=1;offsetX=0;offsetY=0;
     zoomInput.value=1;zoomInput.disabled=false;
     document.getElementById('reset').disabled=false;
-    document.getElementById('download').disabled=false;
+    document.getElementById('save').disabled=false;
     zoomValue.textContent='100%';
     hint.textContent='Kéo ảnh trong khung để căn chỉnh. Dùng thanh bên dưới để phóng to hoặc thu nhỏ.';
     statusEl.textContent='';
@@ -186,17 +186,32 @@ canvas.addEventListener('pointermove',e=>{
 function stopDrag(){dragging=false;}
 canvas.addEventListener('pointerup',stopDrag);
 canvas.addEventListener('pointercancel',stopDrag);
-document.getElementById('download').addEventListener('click',()=>{
-  if(!loaded){statusEl.textContent='Hãy tải ảnh lên trước khi tạo avatar.';return;}
+document.getElementById('save').addEventListener('click',async()=>{
+  if(!loaded){statusEl.textContent='Hãy tải ảnh lên trước khi lưu avatar.';return;}
   draw();
-  canvas.toBlob(blob=>{
+  canvas.toBlob(async blob=>{
     if(!blob){statusEl.textContent='Chưa thể xuất ảnh. Vui lòng thử lại.';return;}
-    const url=URL.createObjectURL(blob),a=document.createElement('a');
-    a.href=url;const teamNames={'song-ao':'TEAM-SONG-AO','suc-ben':'TEAM-SUC-BEN','toc-do':'TEAM-TOC-DO'};
-    a.download='THVL-RUN-'+teamNames[selected]+'-Avatar.png';
-    document.body.appendChild(a);a.click();a.remove();
-    setTimeout(()=>URL.revokeObjectURL(url),1500);
-    statusEl.textContent='Đã tạo avatar. Kiểm tra thư mục Tải xuống của bạn nhé!';
+    const teamNames={'song-ao':'TEAM-SONG-AO','suc-ben':'TEAM-SUC-BEN','toc-do':'TEAM-TOC-DO'};
+    const fileName='THVL-RUN-'+teamNames[selected]+'-Avatar.png';
+    const file=new File([blob],fileName,{type:'image/png'});
+    try{
+      if(navigator.share && navigator.canShare && navigator.canShare({files:[file]})){
+        await navigator.share({files:[file],title:'Avatar THVL RUN',text:'Avatar '+teamNames[selected]+' - THVL RUN'});
+        statusEl.textContent='Đã mở bảng chia sẻ. Chọn “Lưu hình ảnh” hoặc “Save Image” để lưu vào thư viện ảnh.';
+      }else{
+        const url=URL.createObjectURL(blob),a=document.createElement('a');
+        a.href=url;a.download=fileName;
+        document.body.appendChild(a);a.click();a.remove();
+        setTimeout(()=>URL.revokeObjectURL(url),2000);
+        statusEl.textContent='Thiết bị hoặc trình duyệt chưa hỗ trợ lưu qua bảng chia sẻ. Ảnh đã được tải về; mở ảnh và chọn Lưu vào Ảnh/Thư viện.';
+      }
+    }catch(err){
+      if(err && err.name==='AbortError'){
+        statusEl.textContent='Chưa lưu ảnh. Mày có thể nhấn nút này để thử lại.';
+      }else{
+        statusEl.textContent='Không mở được bảng chia sẻ. Hãy thử lại hoặc kiểm tra quyền chia sẻ của trình duyệt.';
+      }
+    }
   },'image/png');
 });
 draw();
